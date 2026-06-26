@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Regenerate the README inventory + topology from node frontmatter, so the
+# generated view never drifts from nodes/. Tracked hook — activate once per
+# clone with:  git config core.hooksPath bin/githooks
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+python3 "$root/bin/gen-readme.py" >/dev/null
+
+# If regeneration changed README.md, fold it into this commit.
+if ! git diff --quiet -- README.md; then
+  git add README.md
+  echo "pre-commit: README.md regenerated from node frontmatter and staged."
+fi
