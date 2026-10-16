@@ -11,7 +11,7 @@ Query, capture, and maintain the knowledge graph by **routing the question to th
 **Configuration:** Set `KG` to the absolute path of your knowledge graph clone before running any commands:
 
 ```bash
-KG=/path/to/your/knowledge-graph   # <-- set this to your actual clone path
+KG="${KG:-/home/nweiler/knowledge-graph}"
 ```
 
 This skill covers three paths:
@@ -70,9 +70,9 @@ If still nothing after the semantic fallback, say so plainly — "no node covers
 
 ### Tier 0 semantic retriever (LLM over summaries)
 
-At this corpus size an LLM reading the curated `summary:` lines is a better semantic retriever than any embedding index — semantic, zero-index, zero-staleness, no new infra. Operationalize it as a **haiku subagent** so the full summary dump and the matching stay off this (possibly Opus) session and out of the main context — you get back only a short candidate list.
+At this corpus size an LLM reading the curated `summary:` lines is a better semantic retriever than any embedding index — semantic, zero-index, zero-staleness, no new infra. Operationalize it as a **lightweight subagent** so the full summary dump and the matching stay off the main session context — you get back only a short candidate list.
 
-Dispatch a subagent with `model: haiku` (cheap; this is one-liner matching, not hard reasoning), prompted roughly:
+Dispatch a subagent (`model: haiku` in Claude Code, or `invoke_subagent` with `TypeName: "research"`, `Model: "inherit"` in Antigravity), prompted roughly:
 
 > You are a semantic retriever over a markdown knowledge graph. Run:
 > `/usr/bin/grep -H "^summary:" <KG_PATH>/nodes/*.md`
